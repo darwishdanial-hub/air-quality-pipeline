@@ -53,7 +53,7 @@ def build_session() -> requests.Session:
 
 
 def fetch_location(
-    session: requests.Session, latitude: float, longitude: float, past_days: int = 1
+    session: requests.Session, latitude: float, longitude: float, past_days: int = 2
 ) -> dict:
     """Fetch hourly pollutant readings for one coordinate. Times are in UTC."""
     params = {
@@ -85,9 +85,11 @@ def save_raw(payload: dict, location: str, run_ts: datetime, raw_dir: Path = RAW
     return out_path
 
 
-def extract(past_days: int = 1, raw_dir: Path = RAW_DIR) -> list[Path]:
+def extract(past_days: int = 2, raw_dir: Path = RAW_DIR) -> list[Path]:
     """Fetch every location and save the raw responses. Returns the saved file paths.
 
+    Two past days are fetched so the transform step has a full 24 hours of
+    history for the rolling averages behind each hour it keeps.
     One failing location is logged and skipped so the others still load.
     """
     run_ts = datetime.now(timezone.utc)
