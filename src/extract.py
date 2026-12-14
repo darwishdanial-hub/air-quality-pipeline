@@ -18,12 +18,20 @@ logger = logging.getLogger(__name__)
 URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 RAW_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
 
-# (latitude, longitude) for each monitored location
+# (latitude, longitude) for each monitored location.
+# Outside Europe the source model (CAMS global) has ~0.4° (~45 km) resolution, so
+# locations are kept far enough apart to land in different model cells: nearby
+# towns (e.g. Puchong and Shah Alam vs Kuala Lumpur) returned identical data.
 LOCATIONS = {
-    "puchong": (3.0319, 101.6169),
     "kuala_lumpur": (3.1390, 101.6869),
-    "shah_alam": (3.0738, 101.5183),
     "johor_bahru": (1.4927, 103.7414),
+    "george_town": (5.4141, 100.3288),
+    "ipoh": (4.5975, 101.0901),
+    "kuantan": (3.8077, 103.3260),
+    "melaka": (2.1896, 102.2501),
+    "kota_bharu": (6.1254, 102.2381),
+    "kuching": (1.5535, 110.3593),
+    "kota_kinabalu": (5.9804, 116.0735),
 }
 
 # Pollutants used by Malaysia's Air Pollutant Index (all in µg/m³ from Open-Meteo)

@@ -155,9 +155,47 @@ def add_api(df: pd.DataFrame) -> pd.DataFrame:
     return df.drop(columns=sub_index_cols)
 
 
+def find_duplicate_series(
+    df: pd.DataFrame, min_identical: int = 4
+) -> list[tuple[str, str, list[str]]]:
+    """Find pairs of locations where most pollutants are identical in every shared hour.
+
+    Returns (location_a, location_b, identical_pollutants) for each pair with at least
+    `min_identical` identical pollutant series. This usually means both locations fall
+    in the same model grid cell, so one of them adds little information. (Comparing
+    all pollutants at once is too strict: nearby towns can share every pollutant
+    except one that comes from a finer source.)
+    """
+    series = {
+        location: group.set_index("measured_at_utc")[POLLUTANTS].sort_index()
+        for location, group in df.groupby("location")
+    }
+    names = sorted(series)
+    duplicates = []
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            common = series[a].index.intersection(series[b].index)
+            if common.empty:
+                continue
+            identical = [
+                col
+                for col in POLLUTANTS
+                if series[a].loc[common, col].equals(series[b].loc[common, col])
+            ]
+            if len(identical) >= min_identical:
+                duplicates.append((a, b, identical))
+    return duplicates
+
+
 def transform(paths: list[Path]) -> pd.DataFrame:
     """Run the full transform on a list of raw files."""
-    df = add_api(clean(read_raw(paths)))
+    cleaned = clean(read_raw(paths))
+    for a, b, identical in find_duplicate_series(cleaned):
+        logger.warning(
+            "Data quality: %s and %s have identical %s in every hour (same model cell?)",
+            a, b, ", ".join(identical),
+        )
+    df = add_api(cleaned)
     # Malaysia local time without a timezone, for readable charts and queries
     df["measured_at_myt"] = df["measured_at_utc"].dt.tz_convert(LOCAL_TZ).dt.tz_localize(None)
     df = df[OUTPUT_COLUMNS].sort_values(["location", "measured_at_utc"]).reset_index(drop=True)
