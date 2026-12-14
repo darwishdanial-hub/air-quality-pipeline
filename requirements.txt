@@ -1,4 +1,4 @@
-requests
-pandas
-psycopg2-binary
-sqlalchemydir 
+requests==2.34.2
+pandas==3.1.1
+psycopg2-binary==2.9.13
+sqlalchemy==2.1.8
