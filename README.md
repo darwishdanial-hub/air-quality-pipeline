@@ -1,6 +1,6 @@
 # Malaysia Air Quality Pipeline
 
-![tests](https://github.com/<your-github-username>/air-quality-pipeline/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/darwishdanial-hub/air-quality-pipeline/actions/workflows/tests.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![PostgreSQL](https://img.shields.io/badge/postgresql-16-336791)
 
@@ -62,7 +62,7 @@ Prerequisites: Python 3.12, Git and Docker Desktop.
 
 ```powershell
 # 1. Clone and set up Python
-git clone https://github.com/<your-github-username>/air-quality-pipeline.git
+git clone https://github.com/darwishdanial-hub/air-quality-pipeline.git
 cd air-quality-pipeline
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
