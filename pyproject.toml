@@ -1,0 +1,10 @@
+[project]
+name = "air-quality-pipeline"
+version = "0.1.0"
+description = "Daily ETL pipeline for Malaysia air quality (estimated API/IPU) into PostgreSQL"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["integration: needs the Postgres container running"]
